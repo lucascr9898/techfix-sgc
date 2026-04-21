@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Relatório por Cliente — TechFix SGC{% endblock %}
+{% block page_title %}Relatório por Cliente{% endblock %}
+{% block page_subtitle %}Histórico de compras de um cliente{% endblock %}
+{% block topbar_actions %}<a href="/relatorios/" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Voltar</a>{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header"><h5><i class="fas fa-user" style="color:var(--accent)"></i> Selecionar Cliente</h5></div>
+  <div class="card-body">
+    <form method="get" style="display:flex;gap:16px;align-items:flex-end">
+      <div class="form-group" style="margin:0;flex:1;max-width:400px">
+        <label>Cliente</label>
+        <select name="cliente_id">
+          <option value="">-- Selecione --</option>
+          {% for c in clientes %}
+          <option value="{{ c.pk }}" {% if cliente_selecionado.pk == c.pk %}selected{% endif %}>{{ c.nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Buscar</button>
+    </form>
+  </div>
+</div>
+
+{% if cliente_selecionado %}
+<div class="card">
+  <div class="card-header">
+    <h5>{{ cliente_selecionado.nome }}</h5>
+    <span class="badge badge-info">{{ vendas|length }} venda(s) &bull; R$ {{ total|floatformat:2 }} total</span>
+  </div>
+  <div class="card-body" style="padding:0">
+    {% if vendas %}
+    <table>
+      <thead><tr><th>#</th><th>Data</th><th>Itens</th><th>Total</th><th>Responsável</th><th>Ação</th></tr></thead>
+      <tbody>
+        {% for v in vendas %}
+        <tr>
+          <td><strong style="color:var(--primary)">#{{ v.pk }}</strong></td>
+          <td style="font-size:12px;color:var(--text-muted)">{{ v.data|date:"d/m/Y H:i" }}</td>
+          <td>
+            {% for item in v.itens.all %}
+            <div style="font-size:12px">{{ item.produto.nome }} × {{ item.quantidade }}</div>
+            {% endfor %}
+          </td>
+          <td><strong style="color:var(--success)">R$ {{ v.valor_total|floatformat:2 }}</strong></td>
+          <td>{{ v.usuario.username }}</td>
+          <td><a href="/vendas/{{ v.pk }}/" class="btn btn-outline btn-sm"><i class="fas fa-eye"></i></a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><i class="fas fa-shopping-cart"></i> Este cliente ainda não realizou compras.</div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

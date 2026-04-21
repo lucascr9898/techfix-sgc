@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — TechFix SGC{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Visão geral do sistema{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+    <div>
+      <div class="stat-value">{{ total_clientes }}</div>
+      <div class="stat-label">Clientes Cadastrados</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon cyan"><i class="fas fa-box"></i></div>
+    <div>
+      <div class="stat-value">{{ total_produtos }}</div>
+      <div class="stat-label">Produtos Cadastrados</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="fas fa-shopping-cart"></i></div>
+    <div>
+      <div class="stat-value">{{ qtd_vendas_mes }}</div>
+      <div class="stat-label">Vendas (últimos 30 dias)</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon orange"><i class="fas fa-dollar-sign"></i></div>
+    <div>
+      <div class="stat-value">R$ {{ faturamento_mes|floatformat:2 }}</div>
+      <div class="stat-label">Faturamento (30 dias)</div>
+    </div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+  <div class="card">
+    <div class="card-header">
+      <h5><i class="fas fa-history" style="color:var(--accent)"></i> Últimas Vendas</h5>
+      <a href="/vendas/" class="btn btn-outline btn-sm">Ver todas</a>
+    </div>
+    <div class="card-body" style="padding:0">
+      {% if ultimas_vendas %}
+      <table>
+        <thead><tr><th>#</th><th>Cliente</th><th>Total</th><th>Data</th></tr></thead>
+        <tbody>
+          {% for venda in ultimas_vendas %}
+          <tr>
+            <td><a href="/vendas/{{ venda.pk }}/" style="color:var(--primary);font-weight:600">#{{ venda.pk }}</a></td>
+            <td>{{ venda.cliente.nome }}</td>
+            <td><strong>R$ {{ venda.valor_total|floatformat:2 }}</strong></td>
+            <td style="color:var(--text-muted);font-size:12px">{{ venda.data|date:"d/m/Y H:i" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state"><i class="fas fa-shopping-cart"></i> Nenhuma venda registrada ainda.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h5><i class="fas fa-exclamation-triangle" style="color:var(--warning)"></i> Estoque Baixo</h5>
+      <a href="/produtos/" class="btn btn-outline btn-sm">Ver produtos</a>
+    </div>
+    <div class="card-body" style="padding:0">
+      {% if produtos_baixo_estoque %}
+      <table>
+        <thead><tr><th>Produto</th><th>Estoque</th><th>Mínimo</th></tr></thead>
+        <tbody>
+          {% for p in produtos_baixo_estoque %}
+          <tr>
+            <td>{{ p.nome }}</td>
+            <td><span class="badge badge-danger">{{ p.quantidade_estoque }}</span></td>
+            <td style="color:var(--text-muted)">{{ p.estoque_minimo }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state"><i class="fas fa-check-circle"></i> Todos os produtos com estoque ok.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

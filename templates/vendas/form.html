@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% block title %}Nova Venda — TechFix SGC{% endblock %}
+{% block page_title %}Nova Venda{% endblock %}
+{% block page_subtitle %}Registre uma nova venda{% endblock %}
+{% block topbar_actions %}<a href="/vendas/" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Voltar</a>{% endblock %}
+
+{% block extra_css %}
+<style>
+  .pdv-grid { display: grid; grid-template-columns: 1fr 380px; gap: 20px; }
+  .produto-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: var(--bg); }
+  .produto-item .info strong { font-size: 14px; }
+  .produto-item .info small { color: var(--text-muted); font-size: 12px; display: block; }
+  .produto-item .actions { display: flex; align-items: center; gap: 8px; }
+  .qty-btn { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border); background: white; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+  .qty-val { min-width: 28px; text-align: center; font-weight: 600; }
+  .cart-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .total-row { display: flex; justify-content: space-between; padding: 12px 0; font-size: 16px; font-weight: 700; border-top: 2px solid var(--primary); margin-top: 8px; }
+  .btn-remove { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 14px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<form method="post" id="venda-form">
+  {% csrf_token %}
+  <input type="hidden" name="itens_json" id="itens-json">
+  <div class="pdv-grid">
+    <!-- LEFT: produtos e dados -->
+    <div>
+      <div class="card">
+        <div class="card-header"><h5><i class="fas fa-user" style="color:var(--accent)"></i> Cliente</h5></div>
+        <div class="card-body">
+          <div class="form-group" style="margin:0">
+            <label>Selecione o cliente *</label>
+            <select name="cliente_id" required>
+              <option value="">-- Selecione --</option>
+              {% for c in clientes %}
+              <option value="{{ c.pk }}">{{ c.nome }} — {{ c.cpf_formatado }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h5><i class="fas fa-box" style="color:var(--accent)"></i> Produtos</h5>
+          <input type="text" id="filtro-produto" placeholder="Filtrar produto..." style="width:200px;font-size:13px;padding:6px 10px">
+        </div>
+        <div class="card-body" style="max-height:360px;overflow-y:auto">
+          {% for p in produtos %}
+          <div class="produto-item" data-nome="{{ p.nome|lower }}" data-id="{{ p.pk }}" data-preco="{{ p.preco }}" data-nome-disp="{{ p.nome }}" data-estoque="{{ p.quantidade_estoque }}">
+            <div class="info">
+              <strong>{{ p.nome }}</strong>
+              <small>R$ {{ p.preco|floatformat:2 }} &bull; Estoque: {{ p.quantidade_estoque }}</small>
+            </div>
+            <button type="button" class="btn btn-accent btn-sm" onclick="adicionarItem({{ p.pk }}, '{{ p.nome|escapejs }}', {{ p.preco }}, {{ p.quantidade_estoque }})">
+              <i class="fas fa-plus"></i> Add
+            </button>
+          </div>
+          {% empty %}
+          <div class="empty-state"><i class="fas fa-box"></i> Nenhum produto disponível.</div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h5>Observações</h5></div>
+        <div class="card-body">
+          <textarea name="observacoes" rows="2" placeholder="Observações opcionais..." style="margin:0"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: carrinho -->
+    <div>
+      <div class="card" style="position:sticky;top:20px">
+        <div class="card-header"><h5><i class="fas fa-shopping-cart" style="color:var(--accent)"></i> Carrinho</h5></div>
+        <div class="card-body">
+          <div id="cart-items">
+            <div class="empty-state" id="cart-empty" style="padding:20px"><i class="fas fa-shopping-cart"></i> Nenhum item adicionado.</div>
+          </div>
+          <div class="total-row"><span>TOTAL</span><span id="cart-total" style="color:var(--success)">R$ 0,00</span></div>
+          <button type="submit" class="btn btn-primary" style="width:100%;margin-top:12px;padding:12px" id="btn-finalizar" disabled>
+            <i class="fas fa-check-circle"></i> Finalizar Venda
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let cart = {};
+
+function adicionarItem(id, nome, preco, estoque) {
+  if (cart[id]) {
+    if (cart[id].qtd >= estoque) { alert('Estoque insuficiente!'); return; }
+    cart[id].qtd++;
+  } else {
+    cart[id] = { id, nome, preco: parseFloat(preco), qtd: 1, estoque };
+  }
+  renderCart();
+}
+
+function alterarQtd(id, delta) {
+  if (!cart[id]) return;
+  cart[id].qtd += delta;
+  if (cart[id].qtd <= 0) delete cart[id];
+  else if (cart[id].qtd > cart[id].estoque) { cart[id].qtd--; alert('Estoque insuficiente!'); }
+  renderCart();
+}
+
+function removerItem(id) {
+  delete cart[id];
+  renderCart();
+}
+
+function renderCart() {
+  const container = document.getElementById('cart-items');
+  const empty = document.getElementById('cart-empty');
+  const keys = Object.keys(cart);
+  if (keys.length === 0) {
+    container.innerHTML = '<div class="empty-state" id="cart-empty" style="padding:20px"><i class="fas fa-shopping-cart"></i> Nenhum item adicionado.</div>';
+    document.getElementById('cart-total').textContent = 'R$ 0,00';
+    document.getElementById('btn-finalizar').disabled = true;
+    document.getElementById('itens-json').value = '[]';
+    return;
+  }
+  let html = '', total = 0;
+  keys.forEach(id => {
+    const item = cart[id];
+    const sub = item.preco * item.qtd;
+    total += sub;
+    html += `<div class="cart-item">
+      <div>
+        <strong>${item.nome}</strong><br>
+        <small style="color:var(--text-muted)">R$ ${item.preco.toFixed(2)} × ${item.qtd}</small>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <button type="button" class="qty-btn" onclick="alterarQtd(${id},-1)">−</button>
+        <span class="qty-val">${item.qtd}</span>
+        <button type="button" class="qty-btn" onclick="alterarQtd(${id},1)">+</button>
+        <button type="button" class="btn-remove" onclick="removerItem(${id})"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+    <div style="text-align:right;font-size:13px;font-weight:600;color:var(--success);padding-bottom:6px">R$ ${sub.toFixed(2)}</div>`;
+  });
+  container.innerHTML = html;
+  document.getElementById('cart-total').textContent = `R$ ${total.toFixed(2)}`;
+  document.getElementById('btn-finalizar').disabled = false;
+  document.getElementById('itens-json').value = JSON.stringify(
+    keys.map(id => ({ produto_id: parseInt(id), quantidade: cart[id].qtd }))
+  );
+}
+
+document.getElementById('filtro-produto').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('.produto-item').forEach(el => {
+    el.style.display = el.dataset.nome.includes(q) ? '' : 'none';
+  });
+});
+</script>
+{% endblock %}

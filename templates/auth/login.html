@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechFix SGC — Login</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root { --primary: #0f4c81; --accent: #00b4d8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; display: flex; font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #0a3460 0%, #0f4c81 50%, #1565a4 100%); }
+    .login-left { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; padding: 40px; }
+    .login-left .big-icon { font-size: 80px; margin-bottom: 20px; }
+    .login-left h1 { font-size: 42px; font-weight: 800; letter-spacing: -1px; }
+    .login-left h2 { font-size: 18px; color: rgba(255,255,255,.7); margin-top: 8px; }
+    .login-left .features { margin-top: 40px; display: flex; flex-direction: column; gap: 14px; }
+    .feature { display: flex; align-items: center; gap: 12px; font-size: 15px; color: rgba(255,255,255,.8); }
+    .feature i { width: 32px; height: 32px; background: rgba(255,255,255,.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--accent); }
+    .login-right { width: 420px; background: #f0f4f8; display: flex; align-items: center; justify-content: center; padding: 40px; }
+    .login-box { background: #fff; border-radius: 16px; padding: 40px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,.1); }
+    .login-box h3 { font-size: 22px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+    .login-box p { font-size: 14px; color: #6b7280; margin-bottom: 28px; }
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #374151; }
+    .input-wrap { position: relative; }
+    .input-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9ca3af; font-size: 14px; }
+    input { width: 100%; padding: 11px 12px 11px 38px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 14px; transition: border .2s; }
+    input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,180,216,.1); }
+    .btn-login { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .2s; margin-top: 8px; }
+    .btn-login:hover { background: #0a3460; }
+    .alert-error { background: #fee2e2; border: 1px solid #fecaca; color: #c62828; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+    @media (max-width: 768px) { .login-left { display: none; } .login-right { width: 100%; } }
+  </style>
+</head>
+<body>
+  <div class="login-left">
+    <div class="big-icon">🔧</div>
+    <h1>TechFix</h1>
+    <h2>Sistema de Gestão Comercial</h2>
+    <div class="features">
+      <div class="feature"><i class="fas fa-users"></i> Gestão completa de clientes</div>
+      <div class="feature"><i class="fas fa-box"></i> Controle de estoque</div>
+      <div class="feature"><i class="fas fa-shopping-cart"></i> Registro de vendas e OS</div>
+      <div class="feature"><i class="fas fa-chart-bar"></i> Relatórios e gráficos</div>
+    </div>
+  </div>
+  <div class="login-right">
+    <div class="login-box">
+      <h3>Bem-vindo de volta!</h3>
+      <p>Faça login para acessar o sistema.</p>
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert-error"><i class="fas fa-exclamation-circle"></i> {{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Usuário</label>
+          <div class="input-wrap">
+            <i class="fas fa-user"></i>
+            <input type="text" name="username" placeholder="Digite seu usuário" required autofocus>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Senha</label>
+          <div class="input-wrap">
+            <i class="fas fa-lock"></i>
+            <input type="password" name="password" placeholder="Digite sua senha" required>
+          </div>
+        </div>
+        <button type="submit" class="btn-login"><i class="fas fa-sign-in-alt"></i> Entrar</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

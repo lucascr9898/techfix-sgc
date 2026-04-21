@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Clientes — TechFix SGC{% endblock %}
+{% block page_title %}Clientes{% endblock %}
+{% block page_subtitle %}Gerenciamento de clientes{% endblock %}
+{% block topbar_actions %}<a href="/clientes/novo/" class="btn btn-primary"><i class="fas fa-plus"></i> Novo Cliente</a>{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h5><i class="fas fa-users" style="color:var(--accent)"></i> Lista de Clientes ({{ clientes|length }})</h5>
+    <form method="get" class="search-bar" style="margin:0">
+      <input type="text" name="q" value="{{ q }}" placeholder="Buscar por nome, CPF ou email..." style="width:280px">
+      <button type="submit" class="btn btn-outline btn-sm"><i class="fas fa-search"></i></button>
+      {% if q %}<a href="/clientes/" class="btn btn-outline btn-sm"><i class="fas fa-times"></i></a>{% endif %}
+    </form>
+  </div>
+  <div class="card-body" style="padding:0">
+    {% if clientes %}
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Nome</th><th>CPF</th><th>Email</th><th>Telefone</th><th>Ações</th></tr>
+        </thead>
+        <tbody>
+          {% for c in clientes %}
+          <tr>
+            <td style="color:var(--text-muted);font-size:12px">{{ c.pk }}</td>
+            <td><strong>{{ c.nome }}</strong></td>
+            <td style="font-family:monospace">{{ c.cpf_formatado }}</td>
+            <td>{{ c.email }}</td>
+            <td>{{ c.telefone }}</td>
+            <td>
+              <a href="/clientes/{{ c.pk }}/editar/" class="btn btn-outline btn-sm"><i class="fas fa-edit"></i></a>
+              {% if c.pode_ser_removido %}
+              <form method="post" action="/clientes/{{ c.pk }}/excluir/" style="display:inline" onsubmit="return confirm('Excluir cliente {{ c.nome }}?')">
+                {% csrf_token %}<button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+              </form>
+              {% else %}
+              <button class="btn btn-outline btn-sm" title="Possui vendas" disabled><i class="fas fa-lock"></i></button>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-users"></i>
+      {% if q %}Nenhum cliente encontrado para "{{ q }}".{% else %}Nenhum cliente cadastrado ainda.{% endif %}
+      <br><br><a href="/clientes/novo/" class="btn btn-primary"><i class="fas fa-plus"></i> Cadastrar Primeiro Cliente</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

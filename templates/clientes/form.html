@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }} — TechFix SGC{% endblock %}
+{% block page_title %}{{ titulo }}{% endblock %}
+{% block page_subtitle %}Preencha os dados do cliente{% endblock %}
+{% block topbar_actions %}<a href="/clientes/" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Voltar</a>{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:700px">
+  <div class="card-header"><h5><i class="fas fa-user-plus" style="color:var(--accent)"></i> Dados do Cliente</h5></div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-row">
+        <div class="form-group" style="grid-column:span 2">
+          <label>Nome Completo *</label>
+          <input type="text" name="nome" value="{{ cliente.nome|default:data.nome|default:'' }}" required placeholder="Ex: João da Silva">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>CPF *</label>
+          <input type="text" name="cpf" value="{{ cliente.cpf|default:data.cpf|default:'' }}" required placeholder="000.000.000-00" maxlength="14" id="cpf">
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" name="email" value="{{ cliente.email|default:data.email|default:'' }}" required placeholder="email@exemplo.com">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Telefone *</label>
+          <input type="text" name="telefone" value="{{ cliente.telefone|default:data.telefone|default:'' }}" required placeholder="(64) 99999-9999">
+        </div>
+        <div class="form-group">
+          <label>Endereço</label>
+          <input type="text" name="endereco" value="{{ cliente.endereco|default:data.endereco|default:'' }}" placeholder="Rua, número, bairro, cidade">
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Salvar Cliente</button>
+        <a href="/clientes/" class="btn btn-outline">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('cpf').addEventListener('input', function(e) {
+  let v = e.target.value.replace(/\D/g,'');
+  if(v.length<=11) v = v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+  e.target.value = v;
+});
+</script>
+{% endblock %}

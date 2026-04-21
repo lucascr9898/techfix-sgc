@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Vendas — TechFix SGC{% endblock %}
+{% block page_title %}Vendas{% endblock %}
+{% block page_subtitle %}Histórico de vendas{% endblock %}
+{% block topbar_actions %}<a href="/vendas/nova/" class="btn btn-primary"><i class="fas fa-plus"></i> Nova Venda</a>{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h5><i class="fas fa-shopping-cart" style="color:var(--accent)"></i> Lista de Vendas ({{ vendas|length }})</h5>
+    <form method="get" class="search-bar" style="margin:0">
+      <input type="text" name="q" value="{{ q }}" placeholder="Buscar por cliente ou número..." style="width:260px">
+      <button type="submit" class="btn btn-outline btn-sm"><i class="fas fa-search"></i></button>
+      {% if q %}<a href="/vendas/" class="btn btn-outline btn-sm"><i class="fas fa-times"></i></a>{% endif %}
+    </form>
+  </div>
+  <div class="card-body" style="padding:0">
+    {% if vendas %}
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Cliente</th><th>Data</th><th>Total</th><th>Status</th><th>Responsável</th><th>Ações</th></tr>
+        </thead>
+        <tbody>
+          {% for v in vendas %}
+          <tr>
+            <td><strong style="color:var(--primary)">#{{ v.pk }}</strong></td>
+            <td>{{ v.cliente.nome }}</td>
+            <td style="color:var(--text-muted);font-size:12px">{{ v.data|date:"d/m/Y H:i" }}</td>
+            <td><strong style="color:var(--success)">R$ {{ v.valor_total|floatformat:2 }}</strong></td>
+            <td>
+              {% if v.status == 'CONCLUIDA' %}<span class="badge badge-success">Concluída</span>
+              {% elif v.status == 'CANCELADA' %}<span class="badge badge-danger">Cancelada</span>
+              {% else %}<span class="badge badge-warning">Aberta</span>{% endif %}
+            </td>
+            <td style="font-size:13px">{{ v.usuario.username }}</td>
+            <td><a href="/vendas/{{ v.pk }}/" class="btn btn-outline btn-sm"><i class="fas fa-eye"></i> Ver</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-shopping-cart"></i>
+      Nenhuma venda registrada ainda.
+      <br><br><a href="/vendas/nova/" class="btn btn-primary"><i class="fas fa-plus"></i> Registrar Primeira Venda</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

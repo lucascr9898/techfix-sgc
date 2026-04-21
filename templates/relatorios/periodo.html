@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Relatório por Período — TechFix SGC{% endblock %}
+{% block page_title %}Relatório por Período{% endblock %}
+{% block page_subtitle %}Vendas em um intervalo de datas{% endblock %}
+{% block topbar_actions %}<a href="/relatorios/" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Voltar</a>{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header"><h5><i class="fas fa-filter" style="color:var(--accent)"></i> Filtrar Período</h5></div>
+  <div class="card-body">
+    <form method="get" style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap">
+      <div class="form-group" style="margin:0">
+        <label>Data Início</label>
+        <input type="date" name="data_inicio" value="{{ data_inicio }}" style="width:180px">
+      </div>
+      <div class="form-group" style="margin:0">
+        <label>Data Fim</label>
+        <input type="date" name="data_fim" value="{{ data_fim }}" style="width:180px">
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Filtrar</button>
+      {% if data_inicio or data_fim %}<a href="/relatorios/periodo/" class="btn btn-outline">Limpar</a>{% endif %}
+    </form>
+  </div>
+</div>
+
+{% if data_inicio or data_fim %}
+<div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+  <div class="stat-card">
+    <div class="stat-icon blue"><i class="fas fa-shopping-cart"></i></div>
+    <div><div class="stat-value">{{ quantidade }}</div><div class="stat-label">Vendas no período</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="fas fa-dollar-sign"></i></div>
+    <div><div class="stat-value">R$ {{ total|floatformat:2 }}</div><div class="stat-label">Faturamento total</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon cyan"><i class="fas fa-calculator"></i></div>
+    <div><div class="stat-value">{% if quantidade %}R$ {{ total|floatformat:2 }}{% else %}R$ 0,00{% endif %}</div><div class="stat-label">Ticket médio</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body" style="padding:0">
+    {% if vendas %}
+    <table>
+      <thead><tr><th>#</th><th>Data</th><th>Cliente</th><th>Itens</th><th>Total</th><th>Responsável</th></tr></thead>
+      <tbody>
+        {% for v in vendas %}
+        <tr>
+          <td><a href="/vendas/{{ v.pk }}/" style="color:var(--primary);font-weight:600">#{{ v.pk }}</a></td>
+          <td style="font-size:12px;color:var(--text-muted)">{{ v.data|date:"d/m/Y H:i" }}</td>
+          <td>{{ v.cliente.nome }}</td>
+          <td>{{ v.itens.count }} item(s)</td>
+          <td><strong style="color:var(--success)">R$ {{ v.valor_total|floatformat:2 }}</strong></td>
+          <td>{{ v.usuario.username }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><i class="fas fa-search"></i> Nenhuma venda encontrada neste período.</div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}
