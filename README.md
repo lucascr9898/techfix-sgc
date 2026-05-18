@@ -23,7 +23,7 @@ O **TechFix SGC** é um sistema web completo para gestão comercial de assistên
 
 ```bash
 # 1. Clone o repositório
-git clone https://github.com/SEU_USUARIO/techfix-sgc.git
+git clone https://github.com/lucas9898/techfix-sgc.git
 cd techfix-sgc
 
 # 2. Crie e ative o ambiente virtual
